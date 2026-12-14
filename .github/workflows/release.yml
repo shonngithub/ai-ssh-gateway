@@ -33,7 +33,7 @@ jobs:
       - name: Test
         run: go test -tags "desktop,production" ./...
       - name: Install WiX
-        run: dotnet tool install --global wix
+        run: dotnet tool install --global wix --version 4.*
       - name: Package desktop and bridge
         shell: pwsh
         run: ./deploy/windows/build.ps1 -Msi -Wix wix
