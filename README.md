@@ -4,6 +4,14 @@
 
 **简体中文** | [English](README_EN.md)
 
+## 预览
+
+| 客户端与授权 | 服务器 |
+| --- | --- |
+| ![客户端与授权](docs/images/preview-clients.png) | ![服务器](docs/images/preview-servers.png) |
+
+![操作记录](docs/images/preview-audit.png)
+
 ## 特性
 
 - **凭据不离开网关**：AI 客户端只提交设备别名，地址与密码/私钥由管理员登记，AES-256-GCM 加密保存；Windows 桌面版用当前用户 DPAPI 保护主密钥。

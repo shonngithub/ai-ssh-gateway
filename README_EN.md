@@ -4,6 +4,14 @@ A self-hosted SSH diagnostics and operations gateway. The Windows desktop app, D
 
 [简体中文](README.md) | **English**
 
+## Screenshots
+
+| Clients & authorization | Servers |
+| --- | --- |
+| ![Clients and authorization](docs/images/preview-clients.png) | ![Servers](docs/images/preview-servers.png) |
+
+![Audit log](docs/images/preview-audit.png)
+
 ## Features
 
 - **Credentials never leave the gateway**: AI clients only submit a device alias. Hosts and passwords/private keys are registered by the administrator and stored with AES-256-GCM; the Windows desktop app protects the master key with the current user's DPAPI.
