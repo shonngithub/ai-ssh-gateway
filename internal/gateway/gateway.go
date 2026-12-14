@@ -10,7 +10,7 @@ import (
 	"golang.org/x/time/rate"
 )
 
-const Version = "0.2.8"
+const Version = "0.2.9"
 
 type Device struct {
 	Alias    string `json:"alias"`
