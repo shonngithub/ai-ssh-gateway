@@ -1,6 +1,7 @@
 {
   "name": "ai-ssh-gateway-desktop",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build"

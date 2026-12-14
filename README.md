@@ -71,6 +71,10 @@ chmod +x deploy/macos/start.sh   # 从其他系统拷贝后可能丢失执行位
 - 源码测试：`go test -tags desktop,production ./...`。
 - 发布：推送 `v*` 标签触发 [GitHub Actions](.github/workflows/release.yml)，自动构建 Windows exe/MSI、macOS（arm64/amd64 含启动脚本的压缩包）与 Linux Headless 服务并创建 Release。标签需与 `internal/gateway/gateway.go` 中的 `Version` 一致。
 
+## 开源协议
+
+本项目采用 [PolyForm Noncommercial License 1.0.0](LICENSE)：仅允许非商业用途，软件按原样提供、不附带任何担保，许可方不承担任何责任；商业使用需另行获得授权。
+
 ## 文档
 
 - [开发及验收依据（PRD）](AI-SSH-Gateway-Lite-PRD-v1.1.md)

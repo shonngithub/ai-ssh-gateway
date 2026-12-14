@@ -71,6 +71,10 @@ See [docs/MCP.md](docs/MCP.md) for setup and the approval flow.
 - Tests: `go test -tags desktop,production ./...`.
 - Releases: pushing a `v*` tag triggers [GitHub Actions](.github/workflows/release.yml), which builds the Windows exe/MSI, macOS archives (arm64/amd64 with the start script), and Linux headless binaries, then creates a Release. The tag must match `Version` in `internal/gateway/gateway.go`.
 
+## License
+
+Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE): noncommercial use only; the software is provided as is, without any warranty, and the licensor accepts no liability; commercial use requires a separate license.
+
 ## Documentation
 
 - [PRD (development & acceptance reference)](AI-SSH-Gateway-Lite-PRD-v1.1.md)
