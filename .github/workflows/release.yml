@@ -1,0 +1,108 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify tag matches gateway version
+        shell: pwsh
+        run: |
+          $source = Get-Content -Raw internal/gateway/gateway.go
+          $match = [regex]::Match($source, '(?m)^const Version = "([0-9]+\.[0-9]+\.[0-9]+)"')
+          if (!$match.Success) { throw 'Missing three-part gateway release version.' }
+          $expected = 'v' + $match.Groups[1].Value
+          if ($expected -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match $expected" }
+      - name: Test
+        run: go test -tags "desktop,production" ./...
+      - name: Install WiX
+        run: dotnet tool install --global wix
+      - name: Package desktop and bridge
+        shell: pwsh
+        run: ./deploy/windows/build.ps1 -Msi -Wix wix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            bin/v*/x64/*.exe
+            bin/v*/x64/*.msi
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build web assets
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run build
+      - name: Build darwin servers
+        run: |
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -o bin/asg-server-darwin-arm64 ./cmd/server
+          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -o bin/asg-server-darwin-amd64 ./cmd/server
+      - name: Package
+        run: |
+          VERSION=$(sed -n 's/^const Version = "\(.*\)"$/\1/p' internal/gateway/gateway.go)
+          for ARCH in arm64 amd64; do
+            STAGE="stage-$ARCH"
+            rm -rf "$STAGE"
+            mkdir -p "$STAGE/bin" "$STAGE/cmd/desktop" "$STAGE/deploy/macos"
+            cp "bin/asg-server-darwin-$ARCH" "$STAGE/bin/"
+            cp -R cmd/desktop/web "$STAGE/cmd/desktop/web"
+            cp deploy/macos/start.sh "$STAGE/deploy/macos/"
+            chmod +x "$STAGE/deploy/macos/start.sh" "$STAGE/bin/asg-server-darwin-$ARCH"
+            tar -czf "ai-ssh-gateway-macos-$ARCH-v$VERSION.tar.gz" -C "$STAGE" .
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: ai-ssh-gateway-macos-*.tar.gz
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build servers
+        run: |
+          VERSION=$(sed -n 's/^const Version = "\(.*\)"$/\1/p' internal/gateway/gateway.go)
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "asg-server-linux-amd64-v$VERSION" ./cmd/server
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o "asg-server-linux-arm64-v$VERSION" ./cmd/server
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: asg-server-linux-*-v*
+
+  release:
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: AI SSH Gateway Lite ${{ github.ref_name }}
+          files: dist/*
+          generate_release_notes: true
