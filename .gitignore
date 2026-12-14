@@ -1,0 +1,21 @@
+# 本地环境与密钥
+.env
+/data/
+/secrets/
+
+# 构建产物
+/bin/
+/dist/
+/frontend/node_modules/
+/cmd/desktop/web/
+
+# 测试与覆盖率输出
+*.test
+*.out
+
+# 操作系统与编辑器杂项
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

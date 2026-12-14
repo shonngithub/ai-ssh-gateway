@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="AI SSH Gateway Lite" Manufacturer="AI SSH Gateway Lite"
+           Version="$(var.ProductVersion)" UpgradeCode="F5A1E2C1-D8E6-4B57-9A3C-84CF5693D939" Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="InstallFolder" Name="AI SSH Gateway Lite">
+          <Component Id="DesktopBinary" Guid="*">
+            <File Id="DesktopExe" Name="AI-SSH-Gateway-Lite.exe" Source="$(var.DesktopExePath)" KeyPath="yes" />
+          </Component>
+          <Component Id="CLIBinary" Guid="*">
+            <File Id="CLIExe" Source="$(var.BridgeExePath)" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenu" Guid="57494DD3-10E4-4F25-BF57-4A092A69D0C3">
+        <Shortcut Id="StartMenuShortcut" Name="AI SSH Gateway Lite" Target="[#DesktopExe]" WorkingDirectory="InstallFolder" />
+        <RegistryValue Root="HKCU" Key="Software\AI SSH Gateway Lite" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Application">
+      <ComponentRef Id="DesktopBinary" />
+      <ComponentRef Id="CLIBinary" />
+      <ComponentRef Id="StartMenu" />
+    </Feature>
+  </Package>
+</Wix>

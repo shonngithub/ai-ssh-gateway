@@ -1,0 +1,22 @@
+services:
+  gateway:
+    build:
+      context: .
+      args:
+        GOPROXY: "${ASG_GOPROXY:-https://proxy.golang.org,direct}"
+    environment:
+      ASG_MASTER_KEY_FILE: /run/secrets/vault.key
+      ASG_ADMIN_TOKEN_FILE: /run/secrets/admin.token
+    ports:
+      - "${ASG_PUBLISH_IP:-127.0.0.1}:${ASG_PUBLISH_PORT:-18822}:18822"
+    volumes:
+      - ./data:/data
+      - ./secrets/vault.key:/run/secrets/vault.key:ro
+      - ./secrets/admin.token:/run/secrets/admin.token:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - "no-new-privileges:true"
+    restart: unless-stopped
