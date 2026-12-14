@@ -406,22 +406,6 @@ function App() {
             {clientFields}
             <div className="buttons"><button disabled={busy}>{t.saveClient}</button><button type="button" className="quiet" onClick={() => setClient(undefined)}>{t.cancel}</button></div>
           </form>}
-          {grant && <form className="panel editor" onSubmit={event => {
-            event.preventDefault()
-            const current = state.clients.find(item => item.id === grant.id)
-            if (current?.authorization.status === 'AUTHORIZED' && !confirm(t.grantReplaceConfirm)) return
-            void proceed(async () => {
-              await api('/grants/' + grant.id, 'PUT', {minutes:grant.minutes,devices:grant.devices})
-              setGrant(undefined)
-              setState(await api<Snapshot>('/state'))
-            }, t.grantStarted)
-          }}>
-            <strong>{clientName(grant.id)}</strong>
-            <label>{t.grantDuration}<select value={grant.minutes} onChange={event => setGrant({...grant,minutes:Number(event.target.value)})}>{[1,5,10,30].map(minutes => <option value={minutes} key={minutes}>{t.minutes(minutes)}</option>)}</select></label>
-            <fieldset><legend>{t.grantDevices}</legend>{state.clients.find(item => item.id === grant.id)?.devices.filter(allowedDevice).map(alias =>
-              <label className="check" key={alias}><input type="checkbox" checked={grant.devices.includes(alias)} onChange={event => setGrant({...grant,devices:event.target.checked ? [...grant.devices,alias] : grant.devices.filter(item => item !== alias)})}/> {alias}</label>)}</fieldset>
-            <div className="buttons"><button disabled={busy || grant.devices.length === 0}>{t.startGrant}</button><button type="button" className="quiet" onClick={() => setGrant(undefined)}>{t.cancel}</button></div>
-          </form>}
           {state.clients.length === 0 && <p>{t.noClients}</p>}
           {state.clients.map(item => <article className="panel item" key={item.id}>
             <div><strong>{item.name}</strong> <span>{item.enabled ? statusLabels[item.authorization.status] : t.disabled}</span>
@@ -450,6 +434,21 @@ function App() {
                 action('/clients/' + item.id,'DELETE',undefined,t.clientDeleted)
               }}}>{t.delete}</button>
             </div>
+            {grant && grant.id === item.id && <form className="item-expand editor" onSubmit={event => {
+              event.preventDefault()
+              const current = state.clients.find(entry => entry.id === grant.id)
+              if (current?.authorization.status === 'AUTHORIZED' && !confirm(t.grantReplaceConfirm)) return
+              void proceed(async () => {
+                await api('/grants/' + grant.id, 'PUT', {minutes:grant.minutes,devices:grant.devices})
+                setGrant(undefined)
+                setState(await api<Snapshot>('/state'))
+              }, t.grantStarted)
+            }}>
+              <label>{t.grantDuration}<select value={grant.minutes} onChange={event => setGrant({...grant,minutes:Number(event.target.value)})}>{[1,5,10,30].map(minutes => <option value={minutes} key={minutes}>{t.minutes(minutes)}</option>)}</select></label>
+              <fieldset><legend>{t.grantDevices}</legend>{state.clients.find(entry => entry.id === grant.id)?.devices.filter(allowedDevice).map(alias =>
+                <label className="check" key={alias}><input type="checkbox" checked={grant.devices.includes(alias)} onChange={event => setGrant({...grant,devices:event.target.checked ? [...grant.devices,alias] : grant.devices.filter(entry => entry !== alias)})}/> {alias}</label>)}</fieldset>
+              <div className="buttons"><button disabled={busy || grant.devices.length === 0}>{t.startGrant}</button><button type="button" className="quiet" onClick={() => setGrant(undefined)}>{t.cancel}</button></div>
+            </form>}
             {client && client.id === item.id && <form className="item-expand editor" onSubmit={saveClient}>
               {clientFields}
               <div className="buttons"><button disabled={busy}>{t.saveClient}</button><button type="button" className="quiet" onClick={() => setClient(undefined)}>{t.cancel}</button></div>
