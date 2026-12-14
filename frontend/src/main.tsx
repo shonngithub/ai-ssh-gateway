@@ -373,7 +373,7 @@ function App() {
         {!state && !problem && <p>{t.loading}</p>}
         {state && tab === 'devices' && <>
           <div className="bar"><h2>{t.serversTitle}</h2><button onClick={() => editDevice()}>{t.addServer}</button></div>
-          {device && !device.alias && <form className="panel editor" onSubmit={saveDevice}>
+          {device && !editingDevice && <form className="panel editor" onSubmit={saveDevice}>
             {deviceFormBody}
           </form>}
           {state.devices.length === 0 && <p>{t.noServers}</p>}
@@ -384,7 +384,7 @@ function App() {
               <button className="quiet" disabled={busy} onClick={() => testConnection(item)}>{t.testConnection}</button>
               <button className="quiet danger" disabled={busy} onClick={() => {if (confirm(t.deleteDeviceConfirm)) action('/devices/' + item.alias,'DELETE',undefined,t.deviceDeleted)}}>{t.delete}</button>
             </div>
-            {device && device.alias === item.alias && <form className="item-expand editor" onSubmit={saveDevice}>
+            {device && editingDevice && device.alias === item.alias && <form className="item-expand editor" onSubmit={saveDevice}>
               {deviceFormBody}
             </form>}
           </article>)}
