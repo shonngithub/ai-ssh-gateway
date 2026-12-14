@@ -20,6 +20,7 @@ import (
 var identifier = regexp.MustCompile("^[a-z0-9][a-z0-9_-]{0,47}$")
 
 type adminState struct {
+	Version   string         `json:"version"`
 	Devices   []DeviceConfig `json:"devices"`
 	Clients   []ClientView   `json:"clients"`
 	Audit     []Audit        `json:"audit"`
@@ -55,7 +56,7 @@ func (c *Core) admin() http.Handler {
 			views = append(views, ClientView{entry, c.authorization(entry.ID)})
 		}
 		audit, err := listJSON[Audit](c.db, "SELECT payload FROM audit WHERE ts >= ? ORDER BY rowid DESC LIMIT 250", time.Now().AddDate(0, 0, -30).Unix())
-		return adminState{devices, views, audit, c.approvals()}, err
+		return adminState{Version, devices, views, audit, c.approvals()}, err
 	})
 	route(mux, "POST /admin/v1/host-key", func(r *http.Request) (map[string]string, error) {
 		input, err := requestJSON[DeviceConfig](r)

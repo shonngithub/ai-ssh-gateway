@@ -20,7 +20,7 @@ interface Audit {
 }
 interface Approval { task_id: string; client: string; device: string; user: string; command: string; expires: string }
 interface ApprovalSnapshot { revision: number; items: Approval[] }
-interface Snapshot { devices: Device[]; clients: Client[]; audit: Audit[]; approvals?: Approval[] }
+interface Snapshot { version: string; devices: Device[]; clients: Client[]; audit: Audit[]; approvals?: Approval[] }
 interface WireReply { status: number; body: string }
 
 const desktop = location.hostname === 'wails.localhost'
@@ -338,6 +338,7 @@ function App() {
       <header>
         <div className="mark" aria-hidden="true" />
         <span>AI SSH Gateway Lite</span>
+        {state && <span className="app-version">v{state.version}</span>}
         <div className="lang-switch" role="group" aria-label="Language / 语言">
           <button className={lang === 'zh' ? '' : 'quiet'} onClick={() => switchLang('zh')}>中文</button>
           <button className={lang === 'en' ? '' : 'quiet'} onClick={() => switchLang('en')}>English</button>
