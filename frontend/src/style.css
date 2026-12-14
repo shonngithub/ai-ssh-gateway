@@ -23,7 +23,9 @@ header {
   border-radius: 7px;
   transform: rotate(-10deg);
 }
-header button { margin-left: auto; }
+header button { margin-left: 0; }
+.lang-switch { margin-left: auto; display: flex; gap: 6px; }
+.lang-switch button { padding: 5px 10px; font-size: .82rem; }
 section { max-width: 790px; margin: 0 auto; padding: 45px 30px 30px; }
 h1 { font-size: 34px; letter-spacing: .02em; margin: 0 0 7px; }
 .description, .note { color: #526569; }
