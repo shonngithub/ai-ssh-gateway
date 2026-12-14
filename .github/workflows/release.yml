@@ -26,6 +26,10 @@ jobs:
           if (!$match.Success) { throw 'Missing three-part gateway release version.' }
           $expected = 'v' + $match.Groups[1].Value
           if ($expected -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match $expected" }
+      - name: Build web assets
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run build
       - name: Test
         run: go test -tags "desktop,production" ./...
       - name: Install WiX
